@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeePiSeek 🐼</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #f4f6fb;
+            --text-color: #222;
+            --user-bubble: #2b6ef6;
+            --bot-bubble: #f1f3f7;
+            --icon-color: #2b6ef6;
+            --icon-hover: #1d4ed8;
+            --shadow: 0 4px 15px rgba(15,23,42,0.1);
+            --border-radius: 12px;
+            --code-bg: #e1e3e7;
+            --sidebar-width: 280px;
+            --primary-color: #4a6cf7;
+            --secondary-color: #6c757d;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #222;
+            --text-color: #eee;
+            --user-bubble: #3b82f6;
+            --bot-bubble: #374151;
+            --icon-color: #3b82f6;
+            --icon-hover: #60a5fa;
+            --code-bg: #2d333b;
+            --primary-color: #5d78ff;
+            --secondary-color: #8c95a0;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            transition: background-color 0.3s, color 0.3s, transform 0.3s; 
+        }
+
+        body {
+            font-family: Arial, "Noto Naskh Arabic", sans-serif;
+            background: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* الشريط الجانبي */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bot-bubble);
+            height: 100vh;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            overflow-y: auto;
+            position: fixed;
+            right: 0;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--secondary-color);
+        }
+
+        .sidebar-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .close-sidebar {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--text-color);
+        }
+
+        .sidebar-section {
+            margin-bottom: 25px;
+        }
+
+        .sidebar-section h3 {
+            font-size: 16px;
+            margin: 0 0 15px 0;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-option {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-color);
+        }
+
+        .sidebar-option:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .sidebar-option i {
+            margin-left: 10px;
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .language-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .lang-btn {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid var(--secondary-color);
+            border-radius: var(--border-radius);
+            background: var(--bg-color);
+            color: var(--text-color);
+            cursor: pointer;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            font-weight: bold;
+        }
+
+        .lang-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* المحتوى الرئيسي */
+        .main-content {
+            flex: 1;
+            margin-right: var(--sidebar-width);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--bg-color);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: center;
+        }
+
+        .menu-btn {
+            background: var(--icon-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            position: absolute;
+            left: 0;
+        }
+
+        .menu-btn:hover {
+            background: var(--icon-hover);
+        }
+        
+        #chat {
+            flex-grow: 1; 
+            overflow-y: auto; 
+            padding: 10px;
+            display: flex; 
+            flex-direction: column; 
+            gap: 12px;
+            border-top: 1px solid var(--bot-bubble);
+            border-bottom: 1px solid var(--bot-bubble);
+            margin-bottom: 15px;
+        }
+
+        .user-msg, .bot-msg {
+            padding: 10px 15px; 
+            border-radius: 18px; 
+            max-width: 85%;
+            word-wrap: break-word; 
+            line-height: 1.6;
+        }
+
+        .user-msg {
+            background-color: var(--user-bubble); 
+            color: white;
+            align-self: flex-end; 
+            border-bottom-right-radius: 4px;
+        }
+
+        .bot-msg {
+            background-color: var(--bot-bubble); 
+            color: var(--text-color);
+            align-self: flex-start; 
+            border-bottom-left-radius: 4px;
+        }
+        
+        /* Markdown Styles */
+        .bot-msg strong { font-weight: bold; }
+        .bot-msg em { font-style: italic; }
+        .bot-msg ul, .bot-msg ol { 
+            padding-right: 20px; 
+            margin: 10px 0;
+        }
+        .bot-msg pre {
+            background-color: var(--code-bg);
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            position: relative;
+            margin: 10px 0;
+        }
+        .bot-msg code { 
+            font-family: 'Courier New', Courier, monospace; 
+            background-color: var(--code-bg);
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+        .copy-btn {
+            position: absolute; 
+            top: 8px; 
+            left: 8px;
+            background-color: #6c757d; 
+            color: white;
+            border: none; 
+            padding: 5px 10px; 
+            border-radius: 5px;
+            cursor: pointer; 
+            opacity: 0; 
+            transition: opacity 0.2s;
+            font-size: 12px;
+        }
+        .bot-msg pre:hover .copy-btn { opacity: 1; }
+        .copy-btn:hover { background-color: #5a6268; }
+
+        /* Typing Indicator Styles */
+        .typing-indicator {
+            display: flex; 
+            align-items: center; 
+            gap: 5px;
+            padding: 10px 15px; 
+            align-self: flex-start;
+            background-color: var(--bot-bubble);
+            border-radius: 18px;
+            border-bottom-left-radius: 4px;
+        }
+        .typing-indicator span {
+            width: 8px; 
+            height: 8px; 
+            border-radius: 50%; 
+            background-color: #999;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce { 
+            0%, 80%, 100% { transform: scale(0); } 
+            40% { transform: scale(1.0); } 
+        }
+
+        .input-area { 
+            display: flex; 
+            align-items: flex-end; 
+            gap: 10px; 
+        }
+
+        #question {
+            flex-grow: 1; 
+            padding: 12px; 
+            border-radius: var(--border-radius);
+            border: 1px solid #ccc; 
+            font-size: 16px; 
+            resize: none;
+            max-height: 120px; 
+            overflow-y: auto;
+            background-color: var(--bot-bubble); 
+            color: var(--text-color);
+            font-family: inherit;
+        }
+        #question:focus { 
+            outline: none; 
+            border-color: var(--icon-color); 
+        }
+
+        #askBtn, #micBtn {
+            background-color: var(--icon-color); 
+            color: white; 
+            border: none;
+            border-radius: 50%; 
+            width: 44px; 
+            height: 44px; 
+            font-size: 20px;
+            cursor: pointer; 
+            flex-shrink: 0; 
+            display: flex;
+            align-items: center; 
+            justify-content: center;
+            transition: background-color 0.2s;
+        }
+        #askBtn:hover, #micBtn:hover { background-color: var(--icon-hover); }
+        #askBtn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .hidden { display: none !important; }
+        
+        /* إشعارات */
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--user-bubble);
+            color: white;
+            padding: 10px 20px;
+            border-radius: var(--border-radius);
+            display: none;
+            z-index: 1001;
+        }
+        
+        .notification.show {
+            display: block;
+        }
+
+        /* responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(100%);
+                width: 85%;
+                right: 0;
+                transition: transform 0.3s;
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-right: 0;
+                padding: 15px;
+            }
+            
+            .overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0,0,0,0.5);
+                display: none;
+                z-index: 99;
+            }
+            
+            .overlay.open {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- الشريط الجانبي -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-title">
+                <i class="fas fa-cogs"></i>
+                <span data-lang="ar">الإعدادات</span>
+                <span data-lang="en" style="display: none;">Settings</span>
+            </div>
+            <button class="close-sidebar">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="sidebar-section">
+            <h3><i class="fas fa-paint-brush"></i> <span data-lang="ar">المظهر</span><span data-lang="en" style="display: none;">Appearance</span></h3>
+            <div class="sidebar-option" id="themeOption">
+                <i class="fas fa-moon"></i>
+                <span data-lang="ar">الوضع الليلي</span>
+                <span data-lang="en" style="display: none;">Dark Mode</span>
+            </div>
+        </div>
+        
+        <div class="sidebar-section">
+            <h3><i class="fas fa-globe"></i> <span data-lang="ar">اللغة</span><span data-lang="en" style="display: none;">Language</span></h3>
+            <div class="language-options">
+                <button class="lang-btn active" data-lang="ar">
+                    <i class="fas fa-language"></i> AR
+                </button>
+                <button class="lang-btn" data-lang="en">
+                    <i class="fas fa-language"></i> EN
+                </button>
+            </div>
+        </div>
+        
+        <div class="sidebar-section">
+            <h3><i class="fas fa-sliders-h"></i> <span data-lang="ar">الضبط</span><span data-lang="en" style="display: none;">Settings</span></h3>
+            <div class="sidebar-option" id="exportOption">
+                <i class="fas fa-download"></i>
+                <span data-lang="ar">تصدير المحادثة</span>
+                <span data-lang="en" style="display: none;">Export Chat</span>
+            </div>
+            <div class="sidebar-option" id="clearOption">
+                <i class="fas fa-trash"></i>
+                <span data-lang="ar">مسح المحادثة</span>
+                <span data-lang="en" style="display: none;">Clear Chat</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- overlay للجوال -->
+    <div class="overlay"></div>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="main-content">
+        <div class="app">
+            <div class="app-header">
+                <button class="menu-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1><i class="fas fa-panda"></i> <span data-lang="ar">DeePiSeek</span><span data-lang="en" style="display: none;">DeePiSeek</span></h1>
+            </div>
+            
+            <div id="chat"></div>
+
+            <div class="input-area">
+                <textarea id="question" placeholder="اكتب سؤالك هنا..." rows="1" data-placeholder-ar="اكتب سؤالك هنا..." data-placeholder-en="Type your question here..."></textarea>
+                <button id="micBtn" title="التعرف على الصوت">
+                    <i class="fas fa-microphone"></i>
+                </button>
+                <button id="askBtn" title="إرسال">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- الإشعارات -->
+    <div class="notification" id="notification"></div>
+    
+    <script>
+        // العناصر الأساسية
+        const chatEl = document.getElementById('chat');
+        const qEl = document.getElementById('question');
+        const askBtn = document.getElementById('askBtn');
+        const micBtn = document.getElementById('micBtn');
+        const menuBtn = document.querySelector('.menu-btn');
+        const closeSidebarBtn = document.querySelector('.close-sidebar');
+        const sidebar = document.querySelector('.sidebar');
+        const overlay = document.querySelector('.overlay');
+        const themeOption = document.getElementById('themeOption');
+        const notification = document.getElementById('notification');
+        const langButtons = document.querySelectorAll('.lang-btn');
+        
+        // حالة التطبيق
+        let chatHistory = JSON.parse(localStorage.getItem('chatHistory') || "[]");
+        let isWaitingForResponse = false;
+        let currentTheme = localStorage.getItem('theme') || 'light';
+        let currentLang = localStorage.getItem('language') || 'ar';
+
+        // 🔑 المفتاح السري - تم تحديثه بالمفتاح الجديد
+        const API_KEY = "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";
+
+        // تطبيق السمة واللغة عند التحميل
+        function applySavedSettings() {
+            // تطبيق السمة
+            if (currentTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                themeOption.querySelector('i').className = 'fas fa-sun';
+                updateThemeText();
+            }
+            
+            // تطبيق اللغة
+            changeLanguageUI(currentLang);
+            
+            // تحديث الأزرار النشطة
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                if (btn.dataset.lang === currentLang) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        // تحديث نص وضع السمة (ليلي/نهاري)
+        function updateThemeText() {
+            const darkModeTextAr = themeOption.querySelector('[data-lang="ar"]');
+            const darkModeTextEn = themeOption.querySelector('[data-lang="en"]');
+            
+            if (currentTheme === 'dark') {
+                if (darkModeTextAr) darkModeTextAr.textContent = 'الوضع النهاري';
+                if (darkModeTextEn) darkModeTextEn.textContent = 'Light Mode';
+            } else {
+                if (darkModeTextAr) darkModeTextAr.textContent = 'الوضع الليلي';
+                if (darkModeTextEn) darkModeTextEn.textContent = 'Dark Mode';
+            }
+        }
+
+        // تغيير واجهة اللغة
+        function changeLanguageUI(lang) {
+            currentLang = lang;
+            localStorage.setItem('language', lang);
+            
+            // تحديث اتجاه الصفحة
+            if (lang === 'ar') {
+                document.documentElement.setAttribute('dir', 'rtl');
+                document.documentElement.setAttribute('lang', 'ar');
+            } else {
+                document.documentElement.setAttribute('dir', 'ltr');
+                document.documentElement.setAttribute('lang', 'en');
+            }
+            
+            // إخفاء/إظهار نصوص الواجهة حسب اللغة
+            document.querySelectorAll('[data-lang]').forEach(el => {
+                // 🔧 الإصلاح: لا تُخْفِ أزرار اختيار اللغة نفسها
+                if (el.classList.contains('lang-btn')) return;
+                if (el.dataset.lang === lang) {
+                    el.style.display = '';
+                } else {
+                    el.style.display = 'none';
+                }
+            });
+            
+            // تحديث النصوص الأخرى (placeholder + عناوين الأزرار)
+            updateDynamicTexts(lang);
+            
+            // تحديث أزرار النسخ
+            document.querySelectorAll('.copy-btn').forEach(btn => {
+                btn.textContent = lang === 'ar' ? 'نسخ' : 'Copy';
+            });
+
+            // إذا كانت المحادثة فارغة، اعرض رسالة الترحيب باللغة المختارة
+            if (chatHistory.length === 0) {
+                chatEl.innerHTML = '';
+                const welcomeMessage = lang === 'ar' 
+                    ? 'مرحباً بك في **DeePiSeek**! 🐼\n\n كيف يمكنني مساعدتك اليوم؟'
+                    : 'Welcome to **DeePiSeek**! 🐼\n\n How can I help you today?';
+                addMessage('bot', welcomeMessage);
+            }
+        }
+
+        // تحديث النصوص الديناميكية
+        function updateDynamicTexts(lang) {
+            // عنوان الصفحة
+            document.title = 'DeePiSeek 🐼';
+            
+            // Placeholder للـ textarea
+            qEl.placeholder = lang === 'ar' ? qEl.dataset.placeholderAr : qEl.dataset.placeholderEn;
+            
+            // عناوين الأزرار
+            micBtn.title = lang === 'ar' ? 'التعرف على الصوت' : 'Voice Recognition';
+            askBtn.title = lang === 'ar' ? 'إرسال' : 'Send';
+        }
+
+        // وظيفة إضافة أزرار النسخ للكتل البرمجية
+        function addCodeCopyButtons(msgElement) {
+            const codeBlocks = msgElement.querySelectorAll('pre');
+            codeBlocks.forEach(block => {
+                if (block.querySelector('.copy-btn')) return;
+                
+                const btn = document.createElement('button');
+                btn.className = 'copy-btn';
+                btn.textContent = currentLang === 'ar' ? 'نسخ' : 'Copy';
+                block.appendChild(btn);
+
+                btn.addEventListener('click', () => {
+                    const code = block.querySelector('code').innerText;
+                    navigator.clipboard.writeText(code).then(() => {
+                        btn.textContent = currentLang === 'ar' ? 'تم النسخ!' : 'Copied!';
+                        setTimeout(() => { 
+                            btn.textContent = currentLang === 'ar' ? 'نسخ' : 'Copy'; 
+                        }, 2000);
+                    }).catch(err => {
+                        console.error('Failed to copy: ', err);
+                        showNotification(currentLang === 'ar' ? 'فشل في النسخ إلى الحافظة' : 'Failed to copy to clipboard');
+                    });
+                });
+            });
+        }
+
+        // وظيفة إضافة الرسائل
+        function addMessage(role, text) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = role === 'user' ? 'user-msg' : 'bot-msg';
+
+            if (role !== 'user') {
+                try {
+                    const dirtyHtml = marked.parse(text);
+                    msgDiv.innerHTML = DOMPurify.sanitize(dirtyHtml);
+                    addCodeCopyButtons(msgDiv);
+                } catch (e) {
+                    console.error("Error parsing markdown:", e);
+                    msgDiv.textContent = text;
+                }
+            } else {
+                msgDiv.textContent = text;
+            }
+
+            chatEl.appendChild(msgDiv);
+            chatEl.scrollTop = chatEl.scrollHeight;
+            return msgDiv;
+        }
+        
+        // مؤشر الكتابة
+        function showTypingIndicator() {
+            const indicator = document.createElement('div');
+            indicator.className = 'typing-indicator';
+            indicator.id = 'typing-indicator';
+            indicator.innerHTML = '<span></span><span></span><span></span>';
+            chatEl.appendChild(indicator);
+            chatEl.scrollTop = chatEl.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            const indicator = document.getElementById('typing-indicator');
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+        
+        // إظهار الإشعار
+        function showNotification(message, duration = 3000) {
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, duration);
+        }
+        
+        // إرسال الرسالة (الاتصال الحقيقي بـ API)
+        async function sendMessage(message) {
+            if (isWaitingForResponse) return;
+            
+            isWaitingForResponse = true;
+            askBtn.disabled = true;
+            
+            addMessage('user', message);
+            chatHistory.push({ role: 'user', content: message });
+            
+            showTypingIndicator();
+
+            const botMsgDiv = addMessage('bot', '');
+            let fullBotResponse = '';
+
+            try {
+                // الاتصال الفعلي بـ OpenRouter API
+                const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${API_KEY}`,
+                        'Content-Type': 'application/json',
+                        'HTTP-Referer': window.location.href,
+                        'X-Title': 'DeePiSeek Chat App'
+                    },
+                    body: JSON.stringify({
+                        model: "deepseek/deepseek-llm-67b",
+                        messages: [
+                            ...chatHistory.map(msg => ({
+                                role: msg.role === 'user' ? 'user' : 'assistant',
+                                content: msg.content
+                            })),
+                            { role: 'user', content: message }
+                        ]
+                    })
+                });
+                
+                hideTypingIndicator();
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error?.message || `خطأ في الخادم: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                const aiMessage = data.choices[0].message.content;
+                
+                const dirtyHtml = marked.parse(aiMessage);
+                botMsgDiv.innerHTML = DOMPurify.sanitize(dirtyHtml);
+                addCodeCopyButtons(botMsgDiv);
+                chatEl.scrollTop = chatEl.scrollHeight;
+
+                isWaitingForResponse = false;
+                askBtn.disabled = false;
+                
+                chatHistory.push({ role: 'assistant', content: aiMessage });
+                localStorage.setItem('chatHistory', JSON.stringify(chatHistory));
+
+            } catch (err) {
+                hideTypingIndicator();
+                botMsgDiv.textContent = currentLang === 'ar' 
+                    ? "حدث خطأ في الاتصال بالخادم. يرجى المحاولة مرة أخرى." 
+                    : "An error occurred while connecting to the server. Please try again.";
+                console.error("Error:", err);
+                isWaitingForResponse = false;
+                askBtn.disabled = false;
+            }
+        }
+
+        // فتح وإغلاق الشريط الجانبي
+        menuBtn.addEventListener('click', function() {
+            sidebar.classList.add('open');
+            overlay.classList.add('open');
+        });
+
+        closeSidebarBtn.addEventListener('click', function() {
+            sidebar.classList.remove('open');
+            overlay.classList.remove('open');
+        });
+
+        overlay.addEventListener('click', function() {
+            sidebar.classList.remove('open');
+            this.classList.remove('open');
+        });
+
+        // تبديل السمة
+        themeOption.addEventListener('click', function() {
+            if (currentTheme === 'light') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+                currentTheme = 'dark';
+                themeOption.querySelector('i').className = 'fas fa-sun';
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+                currentTheme = 'light';
+                themeOption.querySelector('i').className = 'fas fa-moon';
+            }
+            
+            // تحديث نص وضع السمة
+            updateThemeText();
+        });
+
+        // تغيير اللغة
+        langButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const selectedLang = this.dataset.lang;
+                changeLanguageUI(selectedLang);
+                
+                // تحديث الأزرار النشطة
+                langButtons.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                // إشعار
+                if (selectedLang === 'ar') {
+                    showNotification('تم تغيير اللغة إلى العربية');
+                } else {
+                    showNotification('Language changed to English');
+                }
+                
+                // إغلاق الشريط الجانبي على الجوال بعد الاختيار
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.remove('open');
+                    overlay.classList.remove('open');
+                }
+            });
+        });
+
+        // تهيئة التطبيق
+        function initApp() {            
+            // تحميل محادثة
+            chatEl.innerHTML = '';
+            if (chatHistory.length > 0) {
+                chatHistory.forEach(msg => addMessage(msg.role, msg.content));
+            } else {
+                const welcomeMessage = currentLang === 'ar' 
+                    ? 'مرحباً بك في **DeePiSeek**! 🐼\n\n كيف يمكنني مساعدتك اليوم؟'
+                    : 'Welcome to **DeePiSeek**! 🐼\n\n How can I help you today?';
+                addMessage('bot', welcomeMessage);
+            }
+
+            // ضبط ارتفاع textarea تلقائياً
+            qEl.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = (this.scrollHeight) + 'px';
+            });
+
+            // إرسال الرسالة عند النقر على الزر
+            askBtn.addEventListener('click', function() {
+                const message = qEl.value.trim();
+                if (!message) return;
+                sendMessage(message);
+                qEl.value = '';
+                qEl.style.height = 'auto';
+            });
+
+            // إرسال الرسالة عند الضغط على Enter
+            qEl.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    askBtn.click();
+                }
+            });
+
+            // التعرف على الصوت (وظيفة أساسية)
+            micBtn.addEventListener('click', function() {
+                showNotification(currentLang === 'ar' 
+                    ? 'ميزة التعرف على الصوت قيد التطوير' 
+                    : 'Voice recognition feature is under development');
+            });
+
+            // مسح المحادثة
+            document.getElementById('clearOption').addEventListener('click', function() {
+                const confirmMsg = currentLang === 'ar' 
+                    ? "هل تريد مسح محادثتك؟" 
+                    : "Do you want to clear your conversation?";
+                
+                if (confirm(confirmMsg)) {
+                    chatHistory = [];
+                    localStorage.removeItem('chatHistory');
+                    chatEl.innerHTML = '';
+                    const welcomeMessage = currentLang === 'ar' 
+                        ? 'مرحباً بك في **DeePiSeek**! 🐼\n\n كيف يمكنني مساعدتك اليوم؟'
+                        : 'Welcome to **DeePiSeek**! 🐼\n\n How can I help you today?';
+                    addMessage('bot', welcomeMessage);
+                    showNotification(currentLang === 'ar' ? 'تم مسح المحادثة' : 'Conversation cleared');
+                }
+            });
+
+            // تصدير المحادثة
+            document.getElementById('exportOption').addEventListener('click', function() {
+                const chatText = chatHistory.map(msg => 
+                    `${msg.role === 'user' ? (currentLang === 'ar' ? 'أنت' : 'You') : (currentLang === 'ar' ? 'المساعد' : 'Assistant')}: ${msg.content}`
+                ).join('\n\n');
+                
+                const blob = new Blob([chatText], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'deepiseek-chat.txt';
+                a.click();
+                URL.revokeObjectURL(url);
+                
+                showNotification(currentLang === 'ar' ? 'تم تصدير المحادثة' : 'Chat exported');
+            });
+            
+            // تطبيق السمة/اللغة المحفوظة
+            applySavedSettings();
+
+            // إغلاق الشريط الجانبي على الجوال بعد الاختيار
+            if (window.innerWidth <= 768) {
+                sidebar.classList.remove('open');
+                overlay.classList.remove('open');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
